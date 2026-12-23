@@ -1,0 +1,19 @@
+# The settings of the gen_snapshot that Flutter publishes for Windows release builds, on a Mac.
+# lib/gen_snapshot.sh adds dart_target_arch and dart_sdk_verification_hash.
+target_os = "mac"
+target_cpu = "arm64"
+host_cpu = "arm64"
+dart_use_compressed_pointers = false
+dart_debug = false
+is_debug = false
+is_product = true
+is_release = false
+dart_runtime_mode = "release"
+dart_component_kind = "static_library"
+dart_lib_export_symbols = false
+dart_version_git_info = true
+verify_sdk_hash = true
+exclude_kernel_service = false
+is_clang = true
+dart_vm_code_coverage = false
+dart_dynamic_modules = false

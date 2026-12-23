@@ -1,0 +1,47 @@
+# Runs a finished build on a real Windows machine. Started by `winbuild test`
+# (lib/windows_test.sh), which puts app.zip in a draft release and deletes it afterwards.
+name: windows-test
+run-name: windows-test ${{ inputs.tag }}
+on:
+  workflow_dispatch:
+    inputs:
+      tag: { description: draft release that holds app.zip, required: true, type: string }
+      arch: { description: x64 or arm64, default: x64, type: string }
+      start: { description: the program or installer in app.zip to start, required: true, type: string }
+      run: { description: program to start after an installer has run, default: '', type: string }
+      seconds: { description: how long the program must keep running, default: '15', type: string }
+permissions:
+  contents: write # draft releases are hidden from a token that may only read
+jobs:
+  run:
+    runs-on: ${{ inputs.arch == 'arm64' && 'windows-11-arm' || 'windows-2025' }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: lib/windows_test.ps1
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Get the build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          gh release download $env:TAG --repo $env:GITHUB_REPOSITORY --pattern app.zip
+          if ($LASTEXITCODE) { exit 1 }
+          Expand-Archive app.zip app
+      - name: Run it
+        env:
+          START: ${{ inputs.start }}
+          RUN: ${{ inputs.run }}
+          SECONDS: ${{ inputs.seconds }}
+        run: ./lib/windows_test.ps1 -Folder app -Start $env:START -Run $env:RUN -Seconds $env:SECONDS -Out report
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: report
+          path: report
+          retention-days: 3

@@ -1,0 +1,211 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "winbuild result",
+  "description": "The single object `winbuild <command> --json` prints on stdout.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "schemaVersion",
+    "command",
+    "ok",
+    "status",
+    "exitCode",
+    "verified",
+    "error",
+    "diagnostics",
+    "diagnosticsTruncated",
+    "warnings",
+    "artifacts",
+    "steps",
+    "runId",
+    "logDir",
+    "durationMs",
+    "data"
+  ],
+  "properties": {
+    "schema": {
+      "const": "winbuild.result"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "command": {
+      "type": "string"
+    },
+    "ok": {
+      "type": "boolean",
+      "description": "True only when the command did everything it was asked to do."
+    },
+    "status": {
+      "enum": [
+        "succeeded",
+        "failed",
+        "interrupted"
+      ]
+    },
+    "exitCode": {
+      "type": "integer",
+      "description": "Same as the process exit code. 0 ok, 1 winbuild failed, 2 usage, 3 project, 4 tool missing, 5 build, 6 verification or signing, 7 download, 8 lock, 9 needs a person's consent, 10 sandbox, 130 interrupted."
+    },
+    "verified": {
+      "type": "boolean",
+      "description": "The outputs passed the clean-PC checks (missing DLLs, architecture, Flutter files). Not a run on Windows."
+    },
+    "error": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "message",
+        "retryable",
+        "next"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "description": "See `winbuild explain <CODE>`."
+        },
+        "message": {
+          "type": "string"
+        },
+        "retryable": {
+          "type": "boolean",
+          "description": "The same command may succeed later without changes."
+        },
+        "next": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Commands to run next, best first. With WB_CONSENT_REQUIRED, only after the user agreed."
+        }
+      }
+    },
+    "diagnostics": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "message"
+        ],
+        "properties": {
+          "file": {
+            "type": "string"
+          },
+          "line": {
+            "type": "integer"
+          },
+          "column": {
+            "type": "integer"
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "diagnosticsTruncated": {
+      "type": "integer",
+      "description": "How many more diagnostics the log has."
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "kind"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "description": "folder, or the file extension."
+          },
+          "arch": {
+            "enum": [
+              "x64",
+              "x86",
+              "arm64"
+            ]
+          },
+          "bytes": {
+            "type": "integer"
+          },
+          "sha256": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "status",
+          "ms"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "failed"
+            ]
+          },
+          "ms": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "runId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "logDir": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "durationMs": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "data": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Command-specific: detect, doctor, logs, explain."
+    }
+  }
+}

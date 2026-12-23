@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# winbuild: build Windows software on macOS without a VM. Run `winbuild help`.
+set -euo pipefail
+WINBUILD_ROOT="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+export WINBUILD_ROOT
+# shellcheck source=../lib/env.sh
+. "$WINBUILD_ROOT/lib/env.sh"
+# shellcheck source=../lib/cli.sh
+. "$WINBUILD_ROOT/lib/cli.sh"
+wb_cli_main "$@"

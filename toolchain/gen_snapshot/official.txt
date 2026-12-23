@@ -1,0 +1,7 @@
+# SHA-256 of what Google's gen_snapshot.exe writes for check.dart, for Macs where it cannot run.
+# After a change to check.dart or a Flutter upgrade, `winbuild gen-snapshot` prints the lines to
+# put here (in its log; needs Wine). Format: <engine version> <arch> <sha256>
+83675ed27633283e7fc296c8bca22e841224c096 x64 8672baf52ee5ecef5f11fcdb3c914a12ecb5b4522debf16bfed349db5b14c3f0
+83675ed27633283e7fc296c8bca22e841224c096 arm64 de1c78fb54e66fffd3179970aa38cb023cb9c9f90a474085deab7049e73ff460
+9cd60c2018612c4602571f959abc20236181c996 x64 7635fea1104789a4cbfe478ba0780acbe6b8d47fa10aecba2b588500aae8c249
+9cd60c2018612c4602571f959abc20236181c996 arm64 98445f1990252f14e2d541c02b4a5863ede313619780e6076082c8c9fb487a5b

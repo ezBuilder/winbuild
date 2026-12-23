@@ -1,0 +1,129 @@
+diff --git a/runtime/BUILD.gn b/runtime/BUILD.gn
+index 8cd05ff..02c80ec 100644
+--- a/runtime/BUILD.gn
++++ b/runtime/BUILD.gn
+@@ -142,7 +142,7 @@ config("dart_os_config") {
+   } else if (target_os == "linux") {
+     defines += [ "DART_TARGET_OS_LINUX" ]
+   } else if (target_os == "mac") {
+-    defines += [ "DART_TARGET_OS_MACOS" ]
++    defines += [ "DART_TARGET_OS_WINDOWS" ]
+   } else if (target_os == "win") {
+     defines += [ "DART_TARGET_OS_WINDOWS" ]
+   } else if (target_os == "winuwp") {
+diff --git a/runtime/bin/BUILD.gn b/runtime/bin/BUILD.gn
+index 0eedc42..dfbf45b 100644
+--- a/runtime/bin/BUILD.gn
++++ b/runtime/bin/BUILD.gn
+@@ -307,6 +307,9 @@ template("build_gen_snapshot") {
+ 
+     deps = [ ":${target_name}_set" ] + extra_deps
+ 
++    # winbuild: equal elements keep the order they get on Windows.
++    sources = [ "ucrt_qsort.cc" ]
++
+     if (is_mac || is_ios) {
+       frameworks = [
+         "CoreFoundation.framework",
+diff --git a/runtime/platform/globals.h b/runtime/platform/globals.h
+index 66c3f27..56ae47c 100644
+--- a/runtime/platform/globals.h
++++ b/runtime/platform/globals.h
+@@ -93,6 +93,10 @@
+ #include <bit>
+ #include <cassert>  // For assert() in constant expressions.
+ 
++// winbuild: NAN is negative in the CRT that gen_snapshot.exe is built with.
++#undef NAN
++#define NAN (-__builtin_nanf(""))
++
+ #if defined(_WIN32)
+ #include "platform/floating_point_win.h"
+ #endif  // defined(_WIN32)
+diff --git a/runtime/vm/compiler/backend/constant_propagator.cc b/runtime/vm/compiler/backend/constant_propagator.cc
+index 65a8fb0..75e4d78 100644
+--- a/runtime/vm/compiler/backend/constant_propagator.cc
++++ b/runtime/vm/compiler/backend/constant_propagator.cc
+@@ -1279,8 +1279,10 @@ void ConstantPropagator::VisitUnaryDoubleOp(UnaryDoubleOpInstr* instr) {
+     return;
+   }
+   if (value.IsDouble()) {
+-    const double result_val = Evaluator::EvaluateUnaryDoubleOp(
+-        ToDouble(value), instr->op_kind(), instr->representation());
++    const double result_val = Evaluator::LikeX86(
++        Evaluator::EvaluateUnaryDoubleOp(ToDouble(value), instr->op_kind(),
++                                         instr->representation()),
++        isnan(ToDouble(value)));
+     const Double& result = Double::ZoneHandle(Double::NewCanonical(result_val));
+     SetValue(instr, result);
+     return;
+@@ -1424,9 +1426,11 @@ void ConstantPropagator::VisitBinaryDoubleOp(BinaryDoubleOpInstr* instr) {
+   const bool both_are_integers = left.IsInteger() && right.IsInteger();
+   if (IsIntegerOrDouble(left) && IsIntegerOrDouble(right) &&
+       !both_are_integers) {
+-    const double result_val = Evaluator::EvaluateBinaryDoubleOp(
+-        ToDouble(left), ToDouble(right), instr->op_kind(),
+-        instr->representation());
++    const double result_val = Evaluator::LikeX86(
++        Evaluator::EvaluateBinaryDoubleOp(ToDouble(left), ToDouble(right),
++                                          instr->op_kind(),
++                                          instr->representation()),
++        isnan(ToDouble(left)) || isnan(ToDouble(right)));
+     const Double& result = Double::ZoneHandle(Double::NewCanonical(result_val));
+     SetValue(instr, result);
+     return;
+diff --git a/runtime/vm/compiler/backend/evaluator.h b/runtime/vm/compiler/backend/evaluator.h
+index afd05ed..7a52620 100644
+--- a/runtime/vm/compiler/backend/evaluator.h
++++ b/runtime/vm/compiler/backend/evaluator.h
+@@ -44,6 +44,11 @@ class Evaluator : public AllStatic {
+                                       Representation representation,
+                                       Thread* thread);
+ 
++  // winbuild: x86, where gen_snapshot.exe runs, makes negative NaNs. arm64 makes positive ones.
++  static double LikeX86(double result, bool nan_operand) {
++    return isnan(result) && !nan_operand ? -fabs(result) : result;
++  }
++
+   // Evaluates a unary double operation and returns the result.
+   static double EvaluateUnaryDoubleOp(const double value,
+                                       Token::Kind token_kind,
+diff --git a/runtime/vm/compiler/frontend/kernel_binary_flowgraph.cc b/runtime/vm/compiler/frontend/kernel_binary_flowgraph.cc
+index 5b1170c..995bab5 100644
+--- a/runtime/vm/compiler/frontend/kernel_binary_flowgraph.cc
++++ b/runtime/vm/compiler/frontend/kernel_binary_flowgraph.cc
+@@ -850,10 +850,13 @@ FlowGraph* StreamingFlowGraphBuilder::BuildGraphOfFunction(
+ 
+   // The RawParameter variables should be set to null to avoid retaining more
+   // objects than necessary during GC.
+-  const Fragment body =
+-      ClearRawParameters(dart_function) +
+-      InitSuspendableFunction(dart_function, emitted_value_type) +
++  // winbuild: the operands of "+" are evaluated from the last to the first on Windows, and
++  // each takes deopt ids.
++  const Fragment function_body =
+       BuildFunctionBody(dart_function, first_parameter, is_constructor);
++  const Fragment init_suspendable =
++      InitSuspendableFunction(dart_function, emitted_value_type);
++  const Fragment body = ClearRawParameters(dart_function) + init_suspendable + function_body;
+ 
+   auto extra_entry_point_style =
+       ChooseEntryPointStyle(dart_function, implicit_type_checks,
+diff --git a/runtime/vm/compiler/frontend/kernel_to_il.cc b/runtime/vm/compiler/frontend/kernel_to_il.cc
+index 7d6a6d5..28cc95a 100644
+--- a/runtime/vm/compiler/frontend/kernel_to_il.cc
++++ b/runtime/vm/compiler/frontend/kernel_to_il.cc
+@@ -4783,9 +4783,12 @@ Fragment FlowGraphBuilder::Suspend(TokenPosition position,
+   Value* type_args =
+       (stub_id == SuspendInstr::StubId::kAwaitWithTypeCheck) ? Pop() : nullptr;
+   Value* operand = Pop();
++  // winbuild: arguments are evaluated from the last to the first on Windows.
++  const intptr_t resume_deopt_id = GetNextDeoptId();
++  const intptr_t deopt_id = GetNextDeoptId();
+   SuspendInstr* instr =
+       new (Z) SuspendInstr(InstructionSource(position), stub_id, operand,
+-                           type_args, GetNextDeoptId(), GetNextDeoptId());
++                           type_args, deopt_id, resume_deopt_id);
+   Push(instr);
+   return Fragment(instr);
+ }

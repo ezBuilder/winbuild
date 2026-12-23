@@ -1,0 +1,8 @@
+#!/bin/bash
+# What crates such as winresource and embed-resource find as "llvm-rc" in a winbuild cargo run.
+# llvm-rc itself loses CP949 text without an error; lib/rc.py reads it, or fails with the line.
+# Cargo tells build scripts the target; without one this is not a build for Windows.
+if [ -n "${TARGET:-}" ] && [ -n "${WINBUILD_ROOT:-}" ]; then
+  exec python3 -I "$WINBUILD_ROOT/lib/rc.py" "$WINBUILD_LLVM/bin" "$TARGET" "$@"
+fi
+exec "$WINBUILD_LLVM/bin/llvm-rc" "$@"
