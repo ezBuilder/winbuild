@@ -32,11 +32,16 @@ Your user asked you to install winbuild and usually also to build a project with
 
    Exit code 9 means that Microsoft's license terms have to be accepted. **Show the user the links from `error.message` and wait for their answer.** Only if they agree, run `winbuild bootstrap --json --accept-license`. Never accept the terms for them.
 
-5. **Check it.** Run `winbuild doctor --json` and fix what it reports. Wine and Rosetta matter only for Inno Setup projects (`.iss`); for those, ask the user to run `softwareupdate --install-rosetta`, then run step 4 again.
+5. **Check it.** Run `winbuild doctor --json`. If `ok` is true, go on: tools marked `NONE` are optional. Otherwise run what it suggests. If bootstrap skipped Wine because Rosetta is missing, that matters only for Inno Setup projects (`.iss`); for those, ask the user to run `softwareupdate --install-rosetta`, then run step 4 again.
 
-6. **Remember it.** If you load skills from a folder (such as `~/.agents/skills`), link `~/.local/share/winbuild/skills/winbuild` into it, so that you can use winbuild in later sessions without this page.
+6. **Remember it.** If you load skills from a folder, link winbuild into it (create the folder if it is missing), so that you can use winbuild in later sessions without this page. For example:
 
-7. **Build.** Read `~/.local/share/winbuild/skills/winbuild/SKILL.md`. For a Flutter project, first run `winbuild gen-snapshot <folder> --json` once; it needs Xcode. Then:
+   ```bash
+   mkdir -p ~/.agents/skills
+   [ -e ~/.agents/skills/winbuild ] || ln -s ~/.local/share/winbuild/skills/winbuild ~/.agents/skills/winbuild
+   ```
+
+7. **Build.** Read `~/.local/share/winbuild/skills/winbuild/SKILL.md`. For a Flutter project, first run `winbuild gen-snapshot <folder> --json` once. It needs Xcode and takes about 5 minutes. After that, Flutter builds do not use Wine. Then:
 
    ```bash
    winbuild build <folder> --arch x64,arm64 --json

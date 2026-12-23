@@ -16,7 +16,7 @@ https://github.com/ezBuilder/winbuild/blob/main/docs/AGENT_INSTALL.md に従っ�
 作業はすべて自分で進めて、ライセンスへの同意やパスワードが必要なときだけ私に聞いて。
 ```
 
-通常、あなたが答えるのは Microsoft のライセンス条項に同意するかどうかだけです。残りはエージェントが行います。
+通常、あなたが答えるのは Microsoft のライセンス条項に同意するかどうかだけです。残りはエージェントが行います。Xcode、Homebrew、CMake、Ninja、Flutter だけがある状態でのテストでは、約 10 分で x64 と arm64 向けの Flutter アプリが完成しました。
 
 ## winbuild
 

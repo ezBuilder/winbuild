@@ -16,7 +16,7 @@
 所有步骤都由你完成，只有涉及许可条款或密码时才问我。
 ```
 
-通常你只需要回答是否接受 Microsoft 的许可条款，其余的由代理完成。
+通常你只需要回答是否接受 Microsoft 的许可条款，其余的由代理完成。在只有 Xcode、Homebrew、CMake、Ninja 和 Flutter 的环境中测试时，大约 10 分钟就得到了 x64 和 arm64 的 Flutter 应用。
 
 ## winbuild
 

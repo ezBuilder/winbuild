@@ -16,7 +16,7 @@ Después compila el proyecto de esta carpeta para Windows (x64 y arm64) y dime d
 Hazlo todo tú. Pregúntame solo por términos de licencia o contraseñas.
 ```
 
-Normalmente solo tienes que decir si aceptas los términos de licencia de Microsoft. El agente hace el resto.
+Normalmente solo tienes que decir si aceptas los términos de licencia de Microsoft. El agente hace el resto. En nuestra prueba, partiendo solo de Xcode, Homebrew, CMake, Ninja y Flutter, la aplicación de Flutter para x64 y arm64 estuvo lista en unos 10 minutos.
 
 ## winbuild
 

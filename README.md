@@ -16,7 +16,7 @@ Then build the project in this folder for Windows (x64 and arm64) and tell me wh
 Do everything yourself. Ask me only about license terms or passwords.
 ```
 
-Usually you only have to say whether you accept Microsoft's license terms. The agent does the rest.
+Usually you only have to say whether you accept Microsoft's license terms. The agent does the rest. In our test, a Mac with only Xcode, Homebrew, CMake, Ninja, and Flutter had a finished Flutter app for x64 and arm64 after about 10 minutes.
 
 ## winbuild
 
