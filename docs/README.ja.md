@@ -6,6 +6,20 @@
   <a href="../README.md">English</a> · <a href="README.ko.md">한국어</a> · <b>日本語</b> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.es.md">Español</a>
 </p>
 
+## AI でインストールする
+
+プロジェクトのフォルダーで、コーディングエージェントに次の文を貼り付けてください。インストールからビルドまで自動で行います。
+
+```text
+https://github.com/ezBuilder/winbuild/blob/main/docs/AGENT_INSTALL.md に従って winbuild をインストールして。
+そのあと、このフォルダーのプロジェクトを Windows 向け (x64 と arm64) にビルドして、ファイルの場所を教えて。
+作業はすべて自分で進めて、ライセンスへの同意やパスワードが必要なときだけ私に聞いて。
+```
+
+通常、あなたが答えるのは Microsoft のライセンス条項に同意するかどうかだけです。残りはエージェントが行います。
+
+## winbuild
+
 winbuild は、Flutter、Rust、C++、.NET のプロジェクトを、Apple シリコン搭載の Mac 上で直接 Windows のプログラムとインストーラーにします。本物の Microsoft C++ ランタイムと Windows SDK を使い、macOS でネイティブに動くツールでコンパイルし、すべてのファイルを検査してからビルド成功と判定します。
 
 - **コマンドは 1 つ。** `winbuild build <folder>` がプロジェクトの種類を判別してビルドします。
@@ -17,7 +31,7 @@ winbuild は、Flutter、Rust、C++、.NET のプロジェクトを、Apple シ�
   <img src="images/build.svg" alt="ターミナル: winbuild が Rust プログラムを x64 と arm64 向けにビルドし、両方が検査に合格する。" width="760">
 </p>
 
-## クイックスタート
+## 手動でインストールする
 
 必要なものは、Apple シリコン搭載の Mac、[Homebrew](https://brew.sh)、[Rust](https://rustup.rs)、10 GB の空き容量です。インストールされるツールは約 3 GB を使います。
 

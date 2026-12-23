@@ -6,6 +6,20 @@
   <a href="../README.md">English</a> · <b>한국어</b> · <a href="README.ja.md">日本語</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.es.md">Español</a>
 </p>
 
+## AI로 바로 설치하기
+
+내 프로젝트 폴더에서 코딩 에이전트에 아래 글을 붙여넣으세요. 설치부터 빌드까지 알아서 합니다.
+
+```text
+https://github.com/ezBuilder/winbuild/blob/main/docs/AGENT_INSTALL.md 를 따라 winbuild를 설치해 줘.
+그다음 이 폴더의 프로젝트를 Windows용(x64, arm64)으로 빌드하고, 파일이 어디 있는지 알려 줘.
+전부 직접 하고, 사용권 동의나 비밀번호가 필요할 때만 나한테 물어봐.
+```
+
+보통은 Microsoft 사용권에 동의하는지만 답하면 됩니다. 나머지는 에이전트가 합니다.
+
+## winbuild
+
 winbuild는 Flutter, Rust, C++, .NET 프로젝트를 애플 실리콘 맥에서 바로 Windows 프로그램과 설치본으로 만듭니다. 진짜 Microsoft C++ 런타임과 Windows SDK를 쓰고, 맥에서 그대로 도는 도구로 컴파일하며, 모든 파일을 검사한 뒤에만 빌드가 성공했다고 알립니다.
 
 - **명령 한 줄.** `winbuild build <폴더>`가 어떤 프로젝트인지 알아내서 빌드합니다.
@@ -17,7 +31,7 @@ winbuild는 Flutter, Rust, C++, .NET 프로젝트를 애플 실리콘 맥에서 
   <img src="images/build.svg" alt="터미널: winbuild가 Rust 프로그램을 x64와 arm64로 빌드하고 둘 다 검사를 통과한 모습." width="760">
 </p>
 
-## 빠른 시작
+## 직접 설치하기
 
 애플 실리콘 맥, [Homebrew](https://brew.sh), [Rust](https://rustup.rs), 여유 공간 10GB가 필요합니다. 설치가 끝난 도구는 약 3GB를 차지합니다.
 

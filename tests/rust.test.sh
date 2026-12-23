@@ -145,7 +145,14 @@ sys.exit("한글 문자열".encode("utf-16le") not in open(sys.argv[1], "rb").re
 PY
 rm "$TMP_CRATE/build.rs"
 
-# 8. Unknown arch must fail
+# 8. Homebrew's rust knows no Windows targets. The cargo next to rustup is used even if it comes later.
+mkdir -p "$TMP_CRATE/other-rust"
+printf '#!/bin/sh\necho "error: wrong $(basename "$0")" >&2\nexit 1\n' | tee "$TMP_CRATE/other-rust/cargo" > "$TMP_CRATE/other-rust/rustc"
+chmod +x "$TMP_CRATE/other-rust/"*
+PATH="$TMP_CRATE/other-rust:$PATH" wb_cargo "$TMP_CRATE" --arch x64 build --release \
+  || { echo "FAIL: another cargo on PATH was used instead of rustup's" >&2; exit 1; }
+
+# 9. Unknown arch must fail
 if wb_cargo "$TMP_CRATE" --arch mips build 2>/dev/null; then
   echo "FAIL: unknown arch should have failed" >&2
   exit 1

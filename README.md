@@ -6,6 +6,20 @@
   <b>English</b> · <a href="docs/README.ko.md">한국어</a> · <a href="docs/README.ja.md">日本語</a> · <a href="docs/README.zh-CN.md">简体中文</a> · <a href="docs/README.es.md">Español</a>
 </p>
 
+## Install it with AI
+
+Paste this into your coding agent, in the folder of your project. It installs everything and builds your app.
+
+```text
+Install winbuild by following https://github.com/ezBuilder/winbuild/blob/main/docs/AGENT_INSTALL.md
+Then build the project in this folder for Windows (x64 and arm64) and tell me where the files are.
+Do everything yourself. Ask me only about license terms or passwords.
+```
+
+Usually you only have to say whether you accept Microsoft's license terms. The agent does the rest.
+
+## winbuild
+
 winbuild turns a Flutter, Rust, C++, or .NET project into Windows programs and installers, directly on an Apple silicon Mac. It uses the real Microsoft C++ runtime and Windows SDK, compiles with tools that run natively on macOS, and checks every file before it calls the build a success.
 
 - **One command.** `winbuild build <folder>` finds out what the project is and builds it.
@@ -17,7 +31,7 @@ winbuild turns a Flutter, Rust, C++, or .NET project into Windows programs and i
   <img src="docs/images/build.svg" alt="Terminal: winbuild builds a Rust program for x64 and arm64, and both pass the check." width="760">
 </p>
 
-## Quick start
+## Install it by hand
 
 You need a Mac with Apple silicon, [Homebrew](https://brew.sh), [Rust](https://rustup.rs), and 10 GB of free space. The installed tools take about 3 GB.
 

@@ -282,8 +282,9 @@ wb_bootstrap() {
     echo "winbuild: $(_wb_ms_terms_message)" >&2
     return 1
   fi
+  # rustup first: it has to be there already, and without it the large downloads would be in vain.
   local part
-  for part in llvm xwin sysroot ucrt wine rustup_targets osslsigncode; do
+  for part in rustup_targets llvm xwin sysroot ucrt wine osslsigncode; do
     # The tools that do the work do not always say what failed in a form winbuild recognises.
     "_wb_bootstrap_$part" || { echo "winbuild: bootstrap stopped at: $part" >&2; return 1; }
   done

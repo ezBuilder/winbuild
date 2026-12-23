@@ -181,7 +181,10 @@ stop_without osslsigncode "$home" # nor is there a brew to install it
 [ "$(json '"brew not found under" in str(d["diagnostics"]), "bootstrap" in str(d["error"]["next"])')" = "(True, False)" ] || fail "missing brew: $OUT"
 run "$home" -- logs --json
 [ "$(json '"Wine was skipped" in str(d["warnings"]), "Wine" in str(d["diagnostics"])')" = "(True, False)" ] || fail "logs: $OUT"
-stop_without rustup "$home"
+mv "$STUBS/bin/rustup" "$STUBS/rustup.away"
+run no-rustup -- bootstrap --accept-license --json
+mv "$STUBS/rustup.away" "$STUBS/bin/rustup"
+[ "$RC" -eq 4 ] && [ ! -e "$TMP_BASE/no-rustup/toolchain" ] || fail "a missing rustup must stop bootstrap before the downloads: rc=$RC $OUT"
 [ "$(json '"rustup not found" in str(d["diagnostics"]), d["error"]["next"]')" = "(True, ['open https://rustup.rs'])" ] || fail "missing rustup: $OUT"
 mv "$STUBS/bin/osslsigncode" "$STUBS/osslsigncode.away"
 printf '#!/bin/sh\necho "Error: no bottle available" >&2\nexit 1\n' | stub "$STUBS/bin/brew"

@@ -152,6 +152,10 @@ wb_cargo() {
       export CARGO_MAKEFLAGS="-j --jobserver-fds=7,7 --jobserver-auth=7,7"
     fi
     export CARGO_TARGET_DIR="$target_dir"
+    # Another cargo, such as Homebrew's, may come first on PATH, but has no Windows targets.
+    local rust_bin
+    rust_bin="$(dirname "$(wb_find_bin rustup)")"
+    [ ! -x "$rust_bin/cargo" ] || export PATH="$rust_bin:$PATH"
     export PATH="$WINBUILD_ROOT/toolchain/rust-tools:$PATH"
     cd "$crate_dir" || exit 1
     _wb_cargo_sccache "$PWD" || exit 1

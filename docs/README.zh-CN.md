@@ -6,6 +6,20 @@
   <a href="../README.md">English</a> · <a href="README.ko.md">한국어</a> · <a href="README.ja.md">日本語</a> · <b>简体中文</b> · <a href="README.es.md">Español</a>
 </p>
 
+## 用 AI 安装
+
+在你的项目文件夹中，把下面这段话粘贴给你的编程代理。它会完成从安装到构建的全部工作。
+
+```text
+请按照 https://github.com/ezBuilder/winbuild/blob/main/docs/AGENT_INSTALL.md 安装 winbuild。
+然后把这个文件夹里的项目构建成 Windows 版本（x64 和 arm64），并告诉我文件在哪里。
+所有步骤都由你完成，只有涉及许可条款或密码时才问我。
+```
+
+通常你只需要回答是否接受 Microsoft 的许可条款，其余的由代理完成。
+
+## winbuild
+
 winbuild 可以直接在 Apple 芯片的 Mac 上，把 Flutter、Rust、C++ 或 .NET 项目构建成 Windows 程序和安装包。它使用真正的 Microsoft C++ 运行时和 Windows SDK，用在 macOS 上原生运行的工具进行编译，并且在检查完每一个文件之后才认定构建成功。
 
 - **一条命令。** `winbuild build <folder>` 会识别出项目类型并完成构建。
@@ -17,7 +31,7 @@ winbuild 可以直接在 Apple 芯片的 Mac 上，把 Flutter、Rust、C++ 或 
   <img src="images/build.svg" alt="终端：winbuild 为 x64 和 arm64 构建一个 Rust 程序，两者都通过了检查。" width="760">
 </p>
 
-## 快速开始
+## 手动安装
 
 你需要一台 Apple 芯片的 Mac、[Homebrew](https://brew.sh)、[Rust](https://rustup.rs) 和 10 GB 可用空间。安装好的工具大约占用 3 GB。
 
